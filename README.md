@@ -1,5 +1,7 @@
 # BrewDB
 
+[![CI](https://github.com/conboyj8/brewdb/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/conboyj8/brewdb/actions/workflows/ci.yml)
+
 A brew log for people who dial in their coffee. Each brew records the method, dose, ratio, temperature, grind, time, a rating and tasting notes, so you can see what worked and make it again.
 
 Built with Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL and Prisma. Work in progress.
@@ -30,22 +32,32 @@ Data lives in the `brewdb_pgdata` volume, so it survives `pnpm db:down`. To star
 
 The app checks its environment variables on startup and exits with a list of what's missing or invalid.
 
+### Tests
+
+Unit tests sit next to the code as `*.test.ts` and don't need a database. Integration tests live in `tests/integration/` and run against a real Postgres database, `brewdb_test`, so they need `pnpm db:up` first. They take `DATABASE_URL` from `.env.test` rather than your shell, so they never touch the development database.
+
+CI runs formatting, lint, type checks, tests and a production build on every pull request and every push to `main`.
+
 ## Scripts
 
-| Command             | What it does                                 |
-| ------------------- | -------------------------------------------- |
-| `pnpm dev`          | Start the dev server                         |
-| `pnpm build`        | Production build                             |
-| `pnpm start`        | Serve the production build                   |
-| `pnpm lint`         | Run ESLint                                   |
-| `pnpm typecheck`    | Generate route types and run `tsc`           |
-| `pnpm format`       | Format the codebase with Prettier            |
-| `pnpm format:check` | Check formatting without writing             |
-| `pnpm db:up`        | Start Postgres and wait for it to be healthy |
-| `pnpm db:down`      | Stop Postgres (keeps the data)               |
-| `pnpm db:migrate`   | Create and apply migrations in development   |
-| `pnpm db:studio`    | Open Prisma Studio                           |
-| `pnpm db:generate`  | Regenerate the Prisma client                 |
+| Command                 | What it does                                 |
+| ----------------------- | -------------------------------------------- |
+| `pnpm dev`              | Start the dev server                         |
+| `pnpm build`            | Production build                             |
+| `pnpm start`            | Serve the production build                   |
+| `pnpm lint`             | Run ESLint                                   |
+| `pnpm typecheck`        | Generate route types and run `tsc`           |
+| `pnpm test`             | Run all tests once                           |
+| `pnpm test:unit`        | Run unit tests only                          |
+| `pnpm test:integration` | Run integration tests only                   |
+| `pnpm test:watch`       | Run tests in watch mode                      |
+| `pnpm format`           | Format the codebase with Prettier            |
+| `pnpm format:check`     | Check formatting without writing             |
+| `pnpm db:up`            | Start Postgres and wait for it to be healthy |
+| `pnpm db:down`          | Stop Postgres (keeps the data)               |
+| `pnpm db:migrate`       | Create and apply migrations in development   |
+| `pnpm db:studio`        | Open Prisma Studio                           |
+| `pnpm db:generate`      | Regenerate the Prisma client                 |
 
 ## License
 
