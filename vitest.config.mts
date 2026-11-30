@@ -1,0 +1,35 @@
+import { readFileSync } from "node:fs";
+
+import { parse } from "dotenv";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  resolve: {
+    tsconfigPaths: true,
+  },
+  test: {
+    // Lets each project run on its own before it has any tests.
+    passWithNoTests: true,
+    projects: [
+      {
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.{ts,tsx}"],
+          environment: "node",
+        },
+      },
+      {
+        test: {
+          name: "integration",
+          include: ["tests/integration/**/*.test.ts"],
+          environment: "node",
+          // Test files share one database, so run them one at a time.
+          fileParallelism: false,
+          // Taken from the file rather than process.env so a DATABASE_URL
+          // exported in the shell can never point these tests at the dev database.
+          env: parse(readFileSync(".env.test")),
+        },
+      },
+    ],
+  },
+});
