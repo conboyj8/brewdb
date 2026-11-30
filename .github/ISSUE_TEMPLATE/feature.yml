@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest something new, or a change to how something works.
+labels: [feature]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What should this add or change, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: The pieces of work this covers, one per checklist item.
+      value: "- [ ] "
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: What has to be true for this to count as done.
+      value: "- [ ] "
