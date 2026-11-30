@@ -2,32 +2,50 @@
 
 A brew log for people who dial in their coffee. Each brew records the method, dose, ratio, temperature, grind, time, a rating and tasting notes, so you can see what worked and make it again.
 
-Built with Next.js (App Router), TypeScript and Tailwind CSS. Work in progress.
+Built with Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL and Prisma. Work in progress.
 
 ## Local setup
 
-You need Node 22 (see `.nvmrc`) and pnpm. The pnpm version is pinned in `package.json`; `corepack enable` will pick it up.
+You need Node 22 (see `.nvmrc`), pnpm and Docker. The pnpm version is pinned in `package.json`; `corepack enable` will pick it up.
 
 ```bash
 git clone https://github.com/conboyj8/brewdb.git
 cd brewdb
 pnpm install
+cp .env.example .env
+pnpm db:up
+pnpm db:migrate
 pnpm dev
 ```
 
 The app runs at http://localhost:3000.
 
+`pnpm install` also generates the Prisma client into `src/generated/prisma`. Run `pnpm db:generate` after editing `prisma/schema.prisma` if you aren't running a migration.
+
+### Database
+
+`pnpm db:up` starts Postgres in Docker on `localhost:5432` and waits until it's healthy. The credentials in `docker-compose.yml` are for local development only, and the port is bound to localhost. On first start it also creates a `brewdb_test` database for the integration tests.
+
+Data lives in the `brewdb_pgdata` volume, so it survives `pnpm db:down`. To start from an empty database, run `docker compose down -v`, which deletes the volume.
+
+The app checks its environment variables on startup and exits with a list of what's missing or invalid.
+
 ## Scripts
 
-| Command             | What it does                       |
-| ------------------- | ---------------------------------- |
-| `pnpm dev`          | Start the dev server               |
-| `pnpm build`        | Production build                   |
-| `pnpm start`        | Serve the production build         |
-| `pnpm lint`         | Run ESLint                         |
-| `pnpm typecheck`    | Generate route types and run `tsc` |
-| `pnpm format`       | Format the codebase with Prettier  |
-| `pnpm format:check` | Check formatting without writing   |
+| Command             | What it does                                 |
+| ------------------- | -------------------------------------------- |
+| `pnpm dev`          | Start the dev server                         |
+| `pnpm build`        | Production build                             |
+| `pnpm start`        | Serve the production build                   |
+| `pnpm lint`         | Run ESLint                                   |
+| `pnpm typecheck`    | Generate route types and run `tsc`           |
+| `pnpm format`       | Format the codebase with Prettier            |
+| `pnpm format:check` | Check formatting without writing             |
+| `pnpm db:up`        | Start Postgres and wait for it to be healthy |
+| `pnpm db:down`      | Stop Postgres (keeps the data)               |
+| `pnpm db:migrate`   | Create and apply migrations in development   |
+| `pnpm db:studio`    | Open Prisma Studio                           |
+| `pnpm db:generate`  | Regenerate the Prisma client                 |
 
 ## License
 
