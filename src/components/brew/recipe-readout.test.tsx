@@ -1,0 +1,69 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { RecipeReadout } from "./recipe-readout";
+
+type Props = Parameters<typeof RecipeReadout>[0];
+
+function render(props: Props) {
+  const html = renderToStaticMarkup(<RecipeReadout {...props} />);
+  const [, spoken = ""] = /class="sr-only">([^<]*)</.exec(html) ?? [];
+  const visible = html
+    .replace(/<span class="sr-only">[^<]*<\/span>/, "")
+    .replace(/<[^>]+>/g, "");
+  return { visible, spoken };
+}
+
+describe("RecipeReadout", () => {
+  it("derives the ratio from dose and water", () => {
+    const { visible, spoken } = render({
+      basis: "water",
+      doseG: 15,
+      outputG: 250,
+    });
+    expect(visible).toBe("15.0g×16.7=250g");
+    expect(spoken).toBe("Dose 15.0 g, ratio 1:16.7, water 250 g");
+  });
+
+  it("shows espresso yield to one decimal place", () => {
+    const { visible, spoken } = render({
+      basis: "yield",
+      doseG: 18,
+      outputG: 38,
+    });
+    expect(visible).toBe("18.0g×2.1=38.0g out");
+    expect(spoken).toBe("Dose 18.0 g, ratio 1:2.1, yield 38.0 g");
+  });
+
+  it("shows temperature and time when either is passed", () => {
+    const { visible, spoken } = render({
+      basis: "water",
+      doseG: 15,
+      outputG: 250,
+      tempC: 93.5,
+      timeS: 175,
+    });
+    expect(visible).toBe("15.0g×16.7=250g93.5°C2:55");
+    expect(spoken).toContain("temperature 93.5 °C, time 2:55");
+  });
+
+  it("renders missing values as en dashes, never NaN", () => {
+    const { visible, spoken } = render({
+      basis: "water",
+      doseG: null,
+      outputG: 250,
+      tempC: null,
+      timeS: null,
+    });
+    expect(visible).toBe("–×–=250g––");
+    expect(visible).not.toContain("NaN");
+    expect(spoken).toBe(
+      "Dose not set, ratio not set, water 250 g, temperature not set, time not set",
+    );
+  });
+
+  it("treats a zero dose as missing rather than dividing by it", () => {
+    const { visible } = render({ basis: "water", doseG: 0, outputG: 250 });
+    expect(visible).toBe("0.0g×–=250g");
+  });
+});
