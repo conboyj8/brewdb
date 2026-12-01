@@ -1,1 +1,146 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Colour tokens hold the light values; the .dark block below overrides them.
+ * static keeps every token in the output, because some are only read through
+ * var() in plain CSS rather than through a utility class.
+ */
+@theme static {
+  --color-paper: #eceee6;
+  --color-surface: #fafbf7;
+  --color-sunken: #e2e5db;
+  --color-ink: #211a15;
+  /* The design's "muted" text colour. muted on its own is a background in shadcn/ui. */
+  --color-muted-foreground: #5c554d;
+  --color-line: #d0d4c8;
+  --color-field: #7d8375;
+  --color-cherry: #a12e28;
+
+  --color-sour: #9a7410;
+  --color-under: #6f7a27;
+  --color-balanced: #3f7a4c;
+  --color-over: #7a5531;
+  --color-bitter: #6a3522;
+
+  --color-roast-light: #c9a27a;
+  --color-roast-medium-light: #a87a4f;
+  --color-roast-medium: #85583a;
+  --color-roast-medium-dark: #5e3b26;
+  --color-roast-dark: #3a2418;
+
+  --shadow-float: 0 12px 32px -12px rgb(33 26 21 / 0.35);
+}
+
+@theme {
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.125rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5rem;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+}
+
+@layer base {
+  .dark {
+    --color-paper: #161311;
+    --color-surface: #1f1b18;
+    --color-sunken: #282320;
+    --color-ink: #ece6de;
+    --color-muted-foreground: #a39a90;
+    --color-line: #38312b;
+    --color-field: #766c62;
+    --color-cherry: #e5736a;
+
+    --color-sour: #d9ae3a;
+    --color-under: #b2b455;
+    --color-balanced: #74b283;
+    --color-over: #c49a6a;
+    --color-bitter: #c98a6c;
+
+    --color-roast-medium-light: #b3855a;
+    --color-roast-medium: #9a6a49;
+    --color-roast-medium-dark: #7b523a;
+    --color-roast-dark: #5c3b2a;
+
+    --shadow-float: 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  }
+
+  body {
+    @apply bg-paper text-base text-ink;
+    font-weight: 420;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cherry);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility page-title {
+  font-size: var(--text-3xl);
+  line-height: var(--text-3xl--line-height);
+  font-weight: 720;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}
+
+@utility section-title {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: 680;
+  font-stretch: 106%;
+}
+
+/* Condensed numerals for recipe figures. font-stretch drives Archivo's wdth axis. */
+@utility readout {
+  font-stretch: 70%;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+@utility readout-sm {
+  @apply readout;
+  font-size: 1.1875rem;
+  font-stretch: 72%;
+}
+
+@utility readout-md {
+  @apply readout;
+  font-size: 1.375rem;
+  font-stretch: 72%;
+}
+
+@utility readout-lg {
+  @apply readout;
+  font-size: 2.5rem;
+}
+
+@utility readout-xl {
+  @apply readout;
+  font-size: 4rem;
+  font-stretch: 68%;
+}
