@@ -5,6 +5,13 @@ const envSchema = z.object({
     protocol: /^postgres(ql)?$/,
     error: "Must be a postgresql:// connection string",
   }),
+  BETTER_AUTH_SECRET: z
+    .string()
+    .min(32, "Must be at least 32 characters (openssl rand -base64 32)"),
+  BETTER_AUTH_URL: z.url({
+    protocol: /^https?$/,
+    error: "Must be the app's base URL, e.g. http://localhost:3000",
+  }),
 });
 
 export type Env = z.infer<typeof envSchema>;

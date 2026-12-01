@@ -10,6 +10,12 @@ describe("env", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.stubEnv("SKIP_ENV_VALIDATION", undefined);
+    vi.stubEnv(
+      "DATABASE_URL",
+      "postgresql://brewdb:brewdb@localhost:5432/brewdb",
+    );
+    vi.stubEnv("BETTER_AUTH_SECRET", "a".repeat(32));
+    vi.stubEnv("BETTER_AUTH_URL", "http://localhost:3000");
   });
 
   afterEach(() => {
@@ -39,9 +45,22 @@ describe("env", () => {
     );
   });
 
+  it("rejects a BETTER_AUTH_SECRET shorter than 32 characters", async () => {
+    vi.stubEnv("BETTER_AUTH_SECRET", "a".repeat(31));
+
+    await expect(importEnv()).rejects.toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it("rejects a BETTER_AUTH_URL that isn't http or https", async () => {
+    vi.stubEnv("BETTER_AUTH_URL", "localhost:3000");
+
+    await expect(importEnv()).rejects.toThrow(/BETTER_AUTH_URL/);
+  });
+
   it("skips validation when SKIP_ENV_VALIDATION is 1", async () => {
     vi.stubEnv("SKIP_ENV_VALIDATION", "1");
     vi.stubEnv("DATABASE_URL", undefined);
+    vi.stubEnv("BETTER_AUTH_SECRET", undefined);
 
     await expect(importEnv()).resolves.toBeDefined();
   });
