@@ -34,7 +34,7 @@ The app checks its environment variables on startup and exits with a list of wha
 
 ### Tests
 
-Unit tests sit next to the code as `*.test.ts` and don't need a database. Integration tests live in `tests/integration/` and run against a real Postgres database, `brewdb_test`, so they need `pnpm db:up` first. They take `DATABASE_URL` from `.env.test` rather than your shell, so they never touch the development database.
+Unit tests sit next to the code as `*.test.ts` and don't need a database. Integration tests live in `tests/integration/` and run against a real Postgres database, `brewdb_test`, so they need `pnpm db:up` first. They take `DATABASE_URL` from `.env.test` rather than your shell, so they never touch the development database. Before the run they apply any pending migrations to it, and before each test they empty every table. They refuse to run against a database whose name doesn't end in `_test`.
 
 CI runs formatting, lint, type checks, tests and a production build on every pull request and every push to `main`.
 

@@ -57,16 +57,15 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Apply migrations to the test database
-        run: pnpm exec prisma migrate deploy
-        env:
-          # Same database as .env.test, which the integration tests read.
-          DATABASE_URL: postgresql://brewdb:brewdb@localhost:5432/brewdb_test
-
+      # The integration tests migrate brewdb_test themselves (tests/integration/global-setup.ts).
       - name: Test
         run: pnpm test
 
       - name: Build
         run: pnpm build
         env:
-          SKIP_ENV_VALIDATION: "1"
+          # The auth module validates its settings when Next collects page data.
+          # Placeholders are enough: the build never serves a request.
+          DATABASE_URL: postgresql://brewdb:brewdb@localhost:5432/brewdb_test
+          BETTER_AUTH_SECRET: ci-build-placeholder-never-signs-a-session
+          BETTER_AUTH_URL: http://localhost:3000
