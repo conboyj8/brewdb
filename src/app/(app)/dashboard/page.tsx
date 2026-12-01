@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/layout/page-header";
-import { SignOutButton } from "@/components/layout/sign-out-button";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -16,15 +15,12 @@ export default function DashboardPage() {
       <PageHeader
         title="Dashboard"
         actions={
-          <>
-            <SignOutButton />
-            <Button asChild>
-              <Link href="/brews/new">
-                <PlusIcon />
-                Log a brew
-              </Link>
-            </Button>
-          </>
+          <Button asChild>
+            <Link href="/brews/new">
+              <PlusIcon />
+              Log a brew
+            </Link>
+          </Button>
         }
       />
       <p className="text-muted-foreground">
