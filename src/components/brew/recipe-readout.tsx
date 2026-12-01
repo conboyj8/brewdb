@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { EN_DASH, formatDecimal, formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,8 @@ type RecipeReadoutProps = {
   tempC?: number | null;
   timeS?: number | null;
   size?: "sm" | "md" | "lg" | "xl";
+  /** Counts a whole-gram water figure up from zero once, like a scale. */
+  countUp?: boolean;
   className?: string;
 };
 
@@ -60,6 +62,7 @@ export function RecipeReadout({
   tempC,
   timeS,
   size = "md",
+  countUp = false,
   className,
 }: RecipeReadoutProps) {
   const ratio = doseG && outputG != null ? outputG / doseG : null;
@@ -94,7 +97,17 @@ export function RecipeReadout({
         <Operator>×</Operator>
         <span>{ratioText}</span>
         <Operator>=</Operator>
-        <Figure value={output} unit={basis === "yield" ? "g out" : "g"} />
+        {countUp && basis === "water" && outputG != null ? (
+          <span>
+            <span
+              className="count-up"
+              style={{ "--count-to": Math.round(outputG) } as CSSProperties}
+            />
+            <Unit>g</Unit>
+          </span>
+        ) : (
+          <Figure value={output} unit={basis === "yield" ? "g out" : "g"} />
+        )}
         {showExtras && (
           <span className="ml-[0.6em] inline-flex items-baseline gap-[0.5em] border-l border-line pl-[0.6em] text-[0.72em]">
             <Figure value={temp} unit="°C" />
