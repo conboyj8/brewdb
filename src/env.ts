@@ -17,7 +17,7 @@ const envSchema = z.object({
 export type Env = z.infer<typeof envSchema>;
 
 function parseEnv(): Env {
-  // Lets CI build without real secrets. Nothing reads the values during a build.
+  // Escape hatch for tools that load server modules without a full environment.
   if (process.env.SKIP_ENV_VALIDATION === "1") {
     return process.env as unknown as Env;
   }

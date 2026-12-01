@@ -69,4 +69,8 @@ jobs:
       - name: Build
         run: pnpm build
         env:
-          SKIP_ENV_VALIDATION: "1"
+          # The auth module validates its settings when Next collects page data.
+          # Placeholders are enough: the build never serves a request.
+          DATABASE_URL: postgresql://brewdb:brewdb@localhost:5432/brewdb_test
+          BETTER_AUTH_SECRET: ci-build-placeholder-never-signs-a-session
+          BETTER_AUTH_URL: http://localhost:3000
