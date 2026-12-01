@@ -56,8 +56,13 @@
   --radius-2xl: 12px;
 }
 
-/* shadcn/ui components read these names; each one points at a design token. */
-:root {
+/*
+ * shadcn/ui components read these names; each one points at a design token.
+ * Declared on .dark too, so an element with class="dark" (a panel that is dark
+ * in both themes) resolves them against the dark tokens.
+ */
+:root,
+.dark {
   --background: var(--color-paper);
   --foreground: var(--color-ink);
   --card: var(--color-surface);
