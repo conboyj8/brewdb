@@ -65,7 +65,12 @@ export function SignUpForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form
+      onSubmit={(event) =>
+        isSubmitting ? event.preventDefault() : handleSubmit(onSubmit)(event)
+      }
+      noValidate
+    >
       <FieldGroup>
         <Field data-invalid={!!errors.name}>
           <FieldLabel htmlFor="name">Name</FieldLabel>
@@ -114,7 +119,8 @@ export function SignUpForm({ next }: { next: string }) {
             {formError}
           </p>
         )}
-        <Button type="submit" disabled={isSubmitting}>
+        {/* aria-disabled rather than disabled: a disabled button drops keyboard focus. */}
+        <Button type="submit" aria-disabled={isSubmitting}>
           {isSubmitting ? "Creating account…" : "Create account"}
         </Button>
       </FieldGroup>
