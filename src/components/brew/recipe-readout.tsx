@@ -11,7 +11,7 @@ type RecipeReadoutProps = {
   /** null shows an en dash; leaving both tempC and timeS out hides the group. */
   tempC?: number | null;
   timeS?: number | null;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 };
 
@@ -19,6 +19,7 @@ const sizeClasses = {
   sm: "readout-sm",
   md: "readout-md",
   lg: "readout-lg",
+  xl: "readout-xl",
 };
 
 function Unit({ children }: { children: ReactNode }) {

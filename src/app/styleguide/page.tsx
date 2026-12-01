@@ -80,7 +80,7 @@ import {
 import { ToastDemo } from "./toast-demo";
 
 export const metadata: Metadata = {
-  title: "Styleguide · BrewDB",
+  title: "Styleguide",
 };
 
 const swatches = [

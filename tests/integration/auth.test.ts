@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import { signOut } from "@/server/actions/auth";
 import { getSession, requireUser } from "@/server/session";
 
 // next/headers only works inside a request; tests set the incoming headers here.
@@ -111,5 +112,20 @@ describe("session helpers", () => {
       id: user.id,
       email: "jason@example.com",
     });
+  });
+});
+
+describe("sign-out", () => {
+  it("deletes the session and redirects to sign-in", async () => {
+    const { user, cookie } = await signUp();
+    request.headers = new Headers({ cookie });
+
+    await expect(signOut()).rejects.toMatchObject({
+      digest: expect.stringContaining(";/sign-in;"),
+    });
+    expect(await db.session.count({ where: { userId: user.id } })).toBe(0);
+    await expect(
+      auth.api.getSession({ headers: new Headers({ cookie }) }),
+    ).resolves.toBeNull();
   });
 });
