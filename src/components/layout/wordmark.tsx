@@ -1,6 +1,12 @@
 import { cn } from "@/lib/utils";
 
-export function Wordmark({ className }: { className?: string }) {
+type WordmarkProps = {
+  className?: string;
+  /** Lets a compact layout hide the name and keep the dot. */
+  labelClassName?: string;
+};
+
+export function Wordmark({ className, labelClassName }: WordmarkProps) {
   return (
     <span
       className={cn(
@@ -9,7 +15,7 @@ export function Wordmark({ className }: { className?: string }) {
       )}
     >
       <span aria-hidden="true" className="size-3 rounded-full bg-cherry" />
-      BrewDB
+      <span className={labelClassName}>BrewDB</span>
     </span>
   );
 }
