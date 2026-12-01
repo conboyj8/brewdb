@@ -14,7 +14,7 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: { default: "BrewDB", template: "%s · BrewDB" },
+  title: { default: "BrewDB", template: "%s | BrewDB" },
   description: "A brew log for home coffee.",
 };
 

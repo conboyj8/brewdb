@@ -200,3 +200,33 @@
   font-size: 4rem;
   font-stretch: 68%;
 }
+
+/*
+ * A number that counts up to --count-to once, like a scale settling. Pure CSS,
+ * so it runs before hydration; the reduced-motion rule above makes it jump
+ * straight to the final value. Registering --count as an integer is what lets
+ * the browser animate it.
+ */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes count-up {
+  from {
+    --count: 0;
+  }
+  to {
+    --count: var(--count-to);
+  }
+}
+
+@utility count-up {
+  counter-reset: count var(--count);
+  animation: count-up 1.4s cubic-bezier(0.15, 0.6, 0.25, 1) forwards;
+
+  &::after {
+    content: counter(count);
+  }
+}

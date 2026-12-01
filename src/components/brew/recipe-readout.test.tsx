@@ -66,4 +66,20 @@ describe("RecipeReadout", () => {
     const { visible } = render({ basis: "water", doseG: 0, outputG: 250 });
     expect(visible).toBe("0.0g×–=250g");
   });
+
+  it("can count the water up with CSS, keeping the spoken version complete", () => {
+    const html = renderToStaticMarkup(
+      <RecipeReadout basis="water" doseG={15} outputG={250} countUp />,
+    );
+    const { visible, spoken } = render({
+      basis: "water",
+      doseG: 15,
+      outputG: 250,
+      countUp: true,
+    });
+
+    expect(html).toContain('class="count-up" style="--count-to:250"');
+    expect(visible).toBe("15.0g×16.7=g");
+    expect(spoken).toBe("Dose 15.0 g, ratio 1:16.7, water 250 g");
+  });
 });
