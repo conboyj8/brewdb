@@ -5,7 +5,11 @@ import {
   formatCalendarDate,
   formatDecimal,
   formatDuration,
+  formatTemperature,
+  fromCelsius,
+  parseDuration,
   roundTo,
+  toCelsius,
 } from "./format";
 
 describe("roundTo", () => {
@@ -65,6 +69,88 @@ describe("formatDuration", () => {
     "returns an en dash for %s",
     (seconds) => {
       expect(formatDuration(seconds)).toBe(EN_DASH);
+    },
+  );
+});
+
+describe("parseDuration", () => {
+  it.each([
+    ["175", 175],
+    ["2:55", 175],
+    ["0:45", 45],
+    ["02:05", 125],
+    ["10:00", 600],
+    [" 3:00 ", 180],
+    ["0", 0],
+  ])("reads %j as %d seconds", (text, expected) => {
+    expect(parseDuration(text)).toBe(expected);
+  });
+
+  it.each([
+    "",
+    "2:75",
+    "2:60",
+    "2:5",
+    ":45",
+    "2:",
+    "1:02:03",
+    "-5",
+    "2.5",
+    "abc",
+  ])("rejects %j", (text) => {
+    expect(parseDuration(text)).toBeNull();
+  });
+
+  it.each([0, 28, 175, 600, 3599])(
+    "reads back what formatDuration writes for %d",
+    (seconds) => {
+      expect(parseDuration(formatDuration(seconds))).toBe(seconds);
+    },
+  );
+});
+
+describe("toCelsius", () => {
+  it.each([
+    [94, "C", 94],
+    [93.45, "C", 93.5],
+    [200, "F", 93.3],
+    [212, "F", 100],
+    [32, "F", 0],
+  ] as const)("stores %d °%s as %d °C", (value, unit, expected) => {
+    expect(toCelsius(value, unit)).toBe(expected);
+  });
+});
+
+describe("fromCelsius", () => {
+  it.each([
+    [93.5, "C", 93.5],
+    [94, "F", 201],
+    [93.3, "F", 200],
+    [92.5, "F", 199],
+  ] as const)("shows %d °C as %d °%s", (tempC, unit, expected) => {
+    expect(fromCelsius(tempC, unit)).toBe(expected);
+  });
+
+  it("shows every whole °F the way it was entered", () => {
+    for (let fahrenheit = 32; fahrenheit <= 212; fahrenheit++) {
+      expect(fromCelsius(toCelsius(fahrenheit, "F"), "F")).toBe(fahrenheit);
+    }
+  });
+});
+
+describe("formatTemperature", () => {
+  it.each([
+    [94, "C", "94 °C"],
+    [93.5, "C", "93.5 °C"],
+    [94, "F", "201 °F"],
+  ] as const)("formats %d °C in °%s as %s", (tempC, unit, expected) => {
+    expect(formatTemperature(tempC, unit)).toBe(expected);
+  });
+
+  it.each([null, undefined, Number.NaN])(
+    "returns an en dash for %s",
+    (tempC) => {
+      expect(formatTemperature(tempC, "C")).toBe(EN_DASH);
     },
   );
 });
