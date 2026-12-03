@@ -1,9 +1,11 @@
 import { PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
 import { BeanActionsMenu } from "@/components/bean/bean-actions-menu";
 import { BeanFormDialog } from "@/components/bean/bean-form-dialog";
 import { BeanLabelCard } from "@/components/bean/bean-label-card";
+import { RestoreBeanButton } from "@/components/bean/restore-bean-button";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { todayInUTC } from "@/lib/beans";
@@ -27,9 +29,28 @@ function AddBeanButton() {
   );
 }
 
-export default async function BeanShelfPage() {
+function EmptyState({
+  children,
+  action,
+}: {
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-10 text-center">
+      <p className="max-w-md text-muted-foreground">{children}</p>
+      {action}
+    </div>
+  );
+}
+
+export default async function BeanShelfPage({
+  searchParams,
+}: PageProps<"/beans">) {
+  const { tab } = await searchParams;
+  const archived = tab === "archived";
   const user = await requireUser();
-  const beans = await listBeans(user.id);
+  const beans = await listBeans(user.id, { archived });
   // UTC until the user's time zone is stored with their preferences.
   const today = todayInUTC();
 
@@ -47,19 +68,27 @@ export default async function BeanShelfPage() {
               <BeanLabelCard
                 bean={bean}
                 today={today}
-                actions={<BeanActionsMenu bean={bean} />}
+                actions={
+                  archived ? (
+                    <RestoreBeanButton id={bean.id} name={bean.name} />
+                  ) : (
+                    <BeanActionsMenu bean={bean} />
+                  )
+                }
               />
             </li>
           ))}
         </ul>
+      ) : archived ? (
+        <EmptyState>
+          Nothing archived. When a bag is finished, archive it to clear the
+          shelf; its brews stay in your log.
+        </EmptyState>
       ) : (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-10 text-center">
-          <p className="max-w-md text-muted-foreground">
-            No beans on the shelf yet. Add the bag you&apos;re brewing with so
-            it&apos;s one tap next time.
-          </p>
-          <AddBeanButton />
-        </div>
+        <EmptyState action={<AddBeanButton />}>
+          No beans on the shelf yet. Add the bag you&apos;re brewing with so
+          it&apos;s one tap next time.
+        </EmptyState>
       )}
     </>
   );

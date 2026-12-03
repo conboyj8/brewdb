@@ -1,6 +1,6 @@
 "use client";
 
-import { EllipsisIcon, PencilIcon } from "lucide-react";
+import { ArchiveIcon, EllipsisIcon, PencilIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -10,8 +10,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { focusPageTitle } from "@/components/layout/page-header";
 import type { BeanDTO } from "@/server/data/beans";
 
+import { archiveBeanWithUndo } from "./bean-archiving";
 import { BeanFormDialog } from "./bean-form-dialog";
 
 /** The overflow menu on a bean card. */
@@ -38,6 +40,14 @@ export function BeanActionsMenu({ bean }: { bean: BeanDTO }) {
           <DropdownMenuItem onSelect={() => setEditing(true)}>
             <PencilIcon />
             Edit
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() =>
+              archiveBeanWithUndo(bean.id, { onDone: focusPageTitle })
+            }
+          >
+            <ArchiveIcon />
+            Archive
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

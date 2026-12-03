@@ -29,23 +29,19 @@ export function BeanLabelCard({ bean, today, actions }: BeanLabelCardProps) {
   return (
     <article
       aria-labelledby={`bean-${bean.id}`}
-      className="relative flex flex-col overflow-hidden rounded-xl border bg-card"
+      className={cn(
+        "relative flex flex-col overflow-hidden rounded-xl border bg-card",
+        archived && "grayscale",
+      )}
     >
-      <div
-        aria-hidden="true"
-        className={cn("h-1.5", roast ?? "bg-line", archived && "grayscale")}
-      />
+      <div aria-hidden="true" className={cn("h-1.5", roast ?? "bg-line")} />
       <div className="flex flex-1 flex-col gap-2.5 px-4.5 pt-3 pb-4">
         <div className="flex min-h-8 items-center justify-between gap-2">
           {bean.roastLevel && (
             <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <span
                 aria-hidden="true"
-                className={cn(
-                  "size-2.5 rounded-sm",
-                  roast,
-                  archived && "grayscale",
-                )}
+                className={cn("size-2.5 rounded-sm", roast)}
               />
               {roastLevelLabels[bean.roastLevel]} roast
             </span>
