@@ -17,6 +17,7 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  beans         Bean[]
 
   @@unique([email])
   @@map("user")
@@ -68,4 +69,42 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+enum Process {
+  WASHED
+  NATURAL
+  HONEY
+  ANAEROBIC
+  WET_HULLED
+  OTHER
+}
+
+enum RoastLevel {
+  LIGHT
+  MEDIUM_LIGHT
+  MEDIUM
+  MEDIUM_DARK
+  DARK
+}
+
+model Bean {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String      @db.VarChar(80)
+  roaster      String      @db.VarChar(80)
+  origin       String?     @db.VarChar(80)
+  process      Process?
+  roastLevel   RoastLevel?
+  roastDate    DateTime?   @db.Date
+  varietal     String?     @db.VarChar(80)
+  // The roaster's notes from the bag; the user's own notes go on each brew.
+  tastingNotes String?     @db.VarChar(200)
+  archivedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([userId, archivedAt])
+  @@map("bean")
 }
