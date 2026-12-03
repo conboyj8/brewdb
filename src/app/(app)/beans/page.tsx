@@ -1,7 +1,6 @@
 import { PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 import { BeanActionsMenu } from "@/components/bean/bean-actions-menu";
 import { BeanFormDialog } from "@/components/bean/bean-form-dialog";
@@ -9,6 +8,7 @@ import { BeanLabelCard } from "@/components/bean/bean-label-card";
 import { BeanSearch } from "@/components/bean/bean-search";
 import { RestoreBeanButton } from "@/components/bean/restore-bean-button";
 import { ShelfTabs } from "@/components/bean/shelf-tabs";
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { beanShelfHref, todayInUTC } from "@/lib/beans";
@@ -30,21 +30,6 @@ function AddBeanButton() {
         </Button>
       }
     />
-  );
-}
-
-function EmptyState({
-  children,
-  action,
-}: {
-  children: ReactNode;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-10 text-center">
-      <p className="max-w-md text-muted-foreground">{children}</p>
-      {action}
-    </div>
   );
 }
 

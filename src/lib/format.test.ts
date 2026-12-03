@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { EN_DASH, formatDecimal, formatDuration } from "./format";
+import {
+  EN_DASH,
+  formatCalendarDate,
+  formatDecimal,
+  formatDuration,
+} from "./format";
 
 describe("formatDecimal", () => {
   it.each([
@@ -37,4 +42,14 @@ describe("formatDuration", () => {
       expect(formatDuration(seconds)).toBe(EN_DASH);
     },
   );
+});
+
+describe("formatCalendarDate", () => {
+  it.each([
+    ["2026-10-28", "28 Oct 2026"],
+    ["2026-01-01", "1 Jan 2026"],
+    ["2026-12-03T23:30:00.000Z", "3 Dec 2026"],
+  ])("%s → %s", (value, expected) => {
+    expect(formatCalendarDate(value)).toBe(expected);
+  });
 });
