@@ -71,4 +71,6 @@ export const beanInputSchema = z.object({
   tastingNotes: optionalText(TASTING_NOTES_MAX),
 });
 
+/** What the bean form holds and sends: blanks as "" or null, dates as strings. */
+export type BeanFormValues = z.input<typeof beanInputSchema>;
 export type BeanInput = z.output<typeof beanInputSchema>;
