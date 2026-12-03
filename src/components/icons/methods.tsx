@@ -1,4 +1,6 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ComponentType } from "react";
+
+import type { BrewMethod } from "@/lib/brew-methods";
 
 type IconProps = ComponentProps<"svg">;
 
@@ -149,4 +151,4 @@ export const methodIcons = {
   MOKA_POT: MokaPotIcon,
   COLD_BREW: ColdBrewIcon,
   OTHER: OtherIcon,
-};
+} satisfies Record<BrewMethod, ComponentType<IconProps>>;
