@@ -81,6 +81,17 @@ export async function listBeans(
   return beans.map(toBeanDTO);
 }
 
+/** How many beans the user has on the shelf and archived, ignoring any search. */
+export async function countBeans(
+  userId: string,
+): Promise<{ shelf: number; archived: number }> {
+  const [shelf, archived] = await Promise.all([
+    db.bean.count({ where: { userId, archivedAt: null } }),
+    db.bean.count({ where: { userId, archivedAt: { not: null } } }),
+  ]);
+  return { shelf, archived };
+}
+
 /** One of the user's beans, archived or not. Null if it's missing or not theirs. */
 export async function getBean(
   userId: string,

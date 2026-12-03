@@ -82,3 +82,16 @@ export function restBarPosition(days: number): number {
     Math.min(days - FADING_AFTER_DAY, FADING_SHOWN_DAYS) / FADING_SHOWN_DAYS;
   return fadingStart + progress * (100 - fadingStart);
 }
+
+/** The bean shelf's URL for a tab and search, leaving out defaults. */
+export function beanShelfHref({
+  archived = false,
+  q = "",
+}: { archived?: boolean; q?: string } = {}): string {
+  const params = new URLSearchParams();
+  if (archived) params.set("tab", "archived");
+  const search = q.trim();
+  if (search) params.set("q", search);
+  const query = params.toString();
+  return query ? `/beans?${query}` : "/beans";
+}

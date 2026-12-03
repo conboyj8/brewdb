@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   PROCESSES,
   ROAST_LEVELS,
+  beanShelfHref,
   daysOffRoast,
   formatDaysOffRoast,
   processLabels,
@@ -99,5 +100,20 @@ describe("restBarPosition", () => {
     positions.slice(1).forEach((position, index) => {
       expect(position).toBeGreaterThan(positions[index]!);
     });
+  });
+});
+
+describe("beanShelfHref", () => {
+  it.each([
+    [{}, "/beans"],
+    [{ archived: false, q: "  " }, "/beans"],
+    [{ archived: true }, "/beans?tab=archived"],
+    [{ q: " guji " }, "/beans?q=guji"],
+    [
+      { archived: true, q: "kiln & copper" },
+      "/beans?tab=archived&q=kiln+%26+copper",
+    ],
+  ])("%j → %s", (options, expected) => {
+    expect(beanShelfHref(options)).toBe(expected);
   });
 });
