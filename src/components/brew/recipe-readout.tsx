@@ -1,11 +1,13 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import type { RatioBasis } from "@/lib/brew-methods";
 import { EN_DASH, formatDecimal, formatDuration } from "@/lib/format";
+import { computeRatio } from "@/lib/ratio";
 import { cn } from "@/lib/utils";
 
 type RecipeReadoutProps = {
   /** Espresso is measured by yield (beverage out); other methods by water in. */
-  basis: "water" | "yield";
+  basis: RatioBasis;
   doseG: number | null;
   outputG: number | null;
   /** null shows an en dash; leaving both tempC and timeS out hides the group. */
@@ -65,7 +67,7 @@ export function RecipeReadout({
   countUp = false,
   className,
 }: RecipeReadoutProps) {
-  const ratio = doseG && outputG != null ? outputG / doseG : null;
+  const ratio = computeRatio(doseG, outputG);
 
   const dose = formatDecimal(doseG, 1);
   const ratioText = formatDecimal(ratio, 1);

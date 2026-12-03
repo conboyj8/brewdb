@@ -35,6 +35,16 @@ describe("RecipeReadout", () => {
     expect(spoken).toBe("Dose 18.0 g, ratio 1:2.1, yield 38.0 g");
   });
 
+  it("rounds the ratio half up", () => {
+    const { visible, spoken } = render({
+      basis: "water",
+      doseG: 17.6,
+      outputG: 242,
+    });
+    expect(visible).toBe("17.6g×13.8=242g");
+    expect(spoken).toBe("Dose 17.6 g, ratio 1:13.8, water 242 g");
+  });
+
   it("shows temperature and time when either is passed", () => {
     const { visible, spoken } = render({
       basis: "water",
