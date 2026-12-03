@@ -18,6 +18,9 @@ export default defineConfig({
   test: {
     // Lets each project run on its own before it has any tests.
     passWithNoTests: true,
+    coverage: {
+      include: ["src/lib/**/*.ts"],
+    },
     projects: [
       {
         test: {

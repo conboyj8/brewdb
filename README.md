@@ -36,6 +36,8 @@ The app checks its environment variables on startup and exits with a list of wha
 
 Unit tests sit next to the code as `*.test.ts` and don't need a database. Integration tests live in `tests/integration/` and run against a real Postgres database, `brewdb_test`, so they need `pnpm db:up` first. They take `DATABASE_URL` from `.env.test` rather than your shell, so they never touch the development database. Before the run they apply any pending migrations to it, and before each test they empty every table. They refuse to run against a database whose name doesn't end in `_test`.
 
+`pnpm test:coverage` runs the unit tests with coverage for `src/lib` and writes an HTML report to `coverage/`.
+
 CI runs formatting, lint, type checks, tests and a production build on every pull request and every push to `main`.
 
 ### Design system
@@ -53,7 +55,9 @@ Colours, type, radius and shadow tokens live in `src/app/globals.css`, with a da
 | `pnpm typecheck`        | Generate route types and run `tsc`           |
 | `pnpm test`             | Run all tests once                           |
 | `pnpm test:unit`        | Run unit tests only                          |
+| `pnpm test:component`   | Run component tests only                     |
 | `pnpm test:integration` | Run integration tests only                   |
+| `pnpm test:coverage`    | Run unit tests with a coverage report        |
 | `pnpm test:watch`       | Run tests in watch mode                      |
 | `pnpm format`           | Format the codebase with Prettier            |
 | `pnpm format:check`     | Check formatting without writing             |
