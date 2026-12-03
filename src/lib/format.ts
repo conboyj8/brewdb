@@ -20,3 +20,18 @@ export function formatDuration(seconds: number | null | undefined): string {
   const rest = total % 60;
   return `${minutes}:${String(rest).padStart(2, "0")}`;
 }
+
+const calendarDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/**
+ * A date as "28 Oct 2026", from YYYY-MM-DD or an ISO timestamp. Read in UTC,
+ * so a date-only value never shifts to the day before.
+ */
+export function formatCalendarDate(value: string): string {
+  return calendarDate.format(new Date(value));
+}

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { db } from "@/server/db";
 import {
+  countBeans,
   createBean,
   getBean,
   listBeans,
@@ -154,6 +155,19 @@ describe("listBeans", () => {
 
     expect(await listBeans(jason.id, { q: "kiamugumo" })).toEqual([]);
     expect(await listBeans(jason.id, { archived: true })).toEqual([]);
+  });
+});
+
+describe("countBeans", () => {
+  it("counts the user's shelf and archived beans separately", async () => {
+    const archived = await addBean(jason.id);
+    await setBeanArchived(jason.id, archived.id, true);
+    await addBean(jason.id);
+    await addBean(jason.id);
+    await addBean(other.id);
+
+    expect(await countBeans(jason.id)).toEqual({ shelf: 2, archived: 1 });
+    expect(await countBeans(other.id)).toEqual({ shelf: 1, archived: 0 });
   });
 });
 
