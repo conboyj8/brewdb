@@ -1,3 +1,7 @@
+import { z } from "zod";
+
+import { formatDuration } from "./format";
+
 export const BREW_METHOD_IDS = [
   "V60",
   "KALITA_WAVE",
@@ -227,3 +231,103 @@ export const BREW_METHODS: readonly MethodConfig[] = BREW_METHOD_IDS.map(
 export function getMethod(id: BrewMethod): MethodConfig {
   return methods[id];
 }
+
+type ParamValue<F extends ParamField> = F extends { kind: "boolean" }
+  ? boolean
+  : F extends { kind: "select"; options: readonly { value: infer V }[] }
+    ? V
+    : F extends { kind: "text" }
+      ? string
+      : number;
+
+type ParamsShape<Fields extends readonly ParamField[]> = {
+  [F in Fields[number] as F["key"]]: z.ZodOptional<z.ZodType<ParamValue<F>>>;
+};
+
+const listFormat = new Intl.ListFormat("en-GB", { type: "disjunction" });
+
+function fieldSchema(field: ParamField): z.ZodType {
+  const { label } = field;
+
+  switch (field.kind) {
+    case "number": {
+      const unit = field.unit ? ` ${field.unit}` : "";
+      const range = `${label} must be between ${field.min} and ${field.max}${unit}`;
+      return z
+        .number({ error: range })
+        .min(field.min, range)
+        .max(field.max, range)
+        .multipleOf(
+          field.step,
+          field.step === 1
+            ? `${label} must be a whole number`
+            : `${label} must be in steps of ${field.step}${unit}`,
+        );
+    }
+    case "duration": {
+      const range = `${label} must be between 0:00 and ${formatDuration(field.max)}`;
+      return z
+        .number({ error: range })
+        .int(`${label} must be a whole number of seconds`)
+        .min(0, range)
+        .max(field.max, range);
+    }
+    case "boolean":
+      return z.boolean({ error: `${label} must be yes or no` });
+    case "select": {
+      const choices = listFormat.format(
+        field.options.map((option) => option.label),
+      );
+      return z.enum(
+        field.options.map((option) => option.value),
+        `${label} must be ${choices}`,
+      );
+    }
+    case "text":
+      return z
+        .string({ error: `${label} must be text` })
+        .trim()
+        .max(field.maxLength, `Use ${field.maxLength} characters or fewer`)
+        .transform((value) => value || undefined);
+  }
+}
+
+function paramsSchema<Fields extends readonly ParamField[]>(fields: Fields) {
+  // Object.fromEntries can't carry the keys into the type, so restore the
+  // shape the fields describe.
+  const shape = Object.fromEntries(
+    fields.map((field) => [field.key, fieldSchema(field).optional()]),
+  ) as ParamsShape<Fields>;
+  return z.strictObject(shape);
+}
+
+function methodSchema<
+  Id extends BrewMethod,
+  Fields extends readonly ParamField[],
+>({ id, fields }: { id: Id; fields: Fields }) {
+  return z.object({ method: z.literal(id), params: paramsSchema(fields) });
+}
+
+/**
+ * A method and its method-specific params. Zod picks the branch from
+ * `method`, so params are checked against that method's fields only, and
+ * keys from any other method are rejected.
+ */
+export const brewParamsSchema = z.discriminatedUnion(
+  "method",
+  [
+    methodSchema(methods.V60),
+    methodSchema(methods.KALITA_WAVE),
+    methodSchema(methods.CHEMEX),
+    methodSchema(methods.AEROPRESS),
+    methodSchema(methods.FRENCH_PRESS),
+    methodSchema(methods.CLEVER),
+    methodSchema(methods.ESPRESSO),
+    methodSchema(methods.MOKA_POT),
+    methodSchema(methods.COLD_BREW),
+    methodSchema(methods.OTHER),
+  ],
+  { error: "Choose a brew method from the list" },
+);
+
+export type BrewParams = z.infer<typeof brewParamsSchema>;
