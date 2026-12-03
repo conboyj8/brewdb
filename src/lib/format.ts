@@ -4,6 +4,16 @@ function isPresent(value: number | null | undefined): value is number {
   return value != null && Number.isFinite(value);
 }
 
+/**
+ * Rounds a positive value half up to `digits` decimal places. Results like
+ * 242 / 17.6 come out as 13.7499999…, so scaling them straight up rounds the
+ * wrong way; nudging by one unit of floating-point error puts them back.
+ */
+export function roundTo(value: number, digits: number): number {
+  const factor = 10 ** digits;
+  return Math.round(value * factor * (1 + Number.EPSILON)) / factor;
+}
+
 /** Fixed-point number, or an en dash when the value is missing or not finite. */
 export function formatDecimal(
   value: number | null | undefined,

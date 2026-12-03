@@ -5,7 +5,32 @@ import {
   formatCalendarDate,
   formatDecimal,
   formatDuration,
+  roundTo,
 } from "./format";
+
+describe("roundTo", () => {
+  it.each([
+    [16.666, 1, 16.7],
+    [16.64, 1, 16.6],
+    [250.5, 0, 251],
+    [37.8, 1, 37.8],
+    [3, 1, 3],
+  ])("rounds %d to %d places as %d", (value, digits, expected) => {
+    expect(roundTo(value, digits)).toBe(expected);
+  });
+
+  it.each([
+    [242 / 17.6, 1, 13.8],
+    [15 * 16.9, 0, 254],
+    [16.5 * 2.3, 1, 38],
+    [1.005, 2, 1.01],
+  ])(
+    "rounds %d half up despite floating-point error",
+    (value, digits, expected) => {
+      expect(roundTo(value, digits)).toBe(expected);
+    },
+  );
+});
 
 describe("formatDecimal", () => {
   it.each([
