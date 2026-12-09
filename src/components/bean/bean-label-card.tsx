@@ -1,20 +1,35 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { processLabels, roastLevelLabels } from "@/lib/beans";
+import { formatBrewCount, processLabels, roastLevelLabels } from "@/lib/beans";
+import { formatAverageStars } from "@/lib/rating";
 import { cn } from "@/lib/utils";
-import type { BeanDTO } from "@/server/data/beans";
+import type { BeanStats, BeanWithStatsDTO } from "@/server/data/beans";
 
 import { DaysOffRoast } from "./days-off-roast";
 import { roastBackground } from "./roast-colors";
 
 type BeanLabelCardProps = {
-  bean: BeanDTO;
+  bean: BeanWithStatsDTO;
   /** YYYY-MM-DD, for days off roast. */
   today: string;
   /** Controls shown in the card's top corner, e.g. its overflow menu. */
   actions?: ReactNode;
 };
+
+function BrewStats({ brewCount, averageRating }: BeanStats) {
+  if (averageRating === null) {
+    return <span className="text-muted-foreground">{formatBrewCount(0)}</span>;
+  }
+
+  const stars = formatAverageStars(averageRating);
+  return (
+    <span className="whitespace-nowrap text-muted-foreground">
+      {formatBrewCount(brewCount)}, <span aria-hidden="true">{stars} avg</span>
+      <span className="sr-only">average {stars} out of 5</span>
+    </span>
+  );
+}
 
 /** A bean shown like the label on its bag: roast band, name, roaster, details. */
 export function BeanLabelCard({ bean, today, actions }: BeanLabelCardProps) {
@@ -30,7 +45,7 @@ export function BeanLabelCard({ bean, today, actions }: BeanLabelCardProps) {
     <article
       aria-labelledby={`bean-${bean.id}`}
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-xl border bg-card",
+        "@container relative flex flex-col overflow-hidden rounded-xl border bg-card",
         archived && "grayscale",
       )}
     >
@@ -71,8 +86,14 @@ export function BeanLabelCard({ bean, today, actions }: BeanLabelCardProps) {
           </dl>
         )}
       </div>
-      <div className="flex items-center justify-between gap-3 border-t px-4.5 py-3 text-sm">
+      {/* Sized by the card rather than its text, so every card in a row lays
+          its footer out the same way. */}
+      <div className="flex flex-col gap-1.5 border-t px-4.5 py-3 text-sm @xs:flex-row @xs:flex-wrap @xs:items-center @xs:justify-between @xs:gap-x-3">
         <DaysOffRoast roastDate={bean.roastDate} today={today} />
+        <BrewStats
+          brewCount={bean.brewCount}
+          averageRating={bean.averageRating}
+        />
       </div>
     </article>
   );

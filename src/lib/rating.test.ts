@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatRating, getStarFills } from "./rating";
+import { formatAverageStars, formatRating, getStarFills } from "./rating";
 
 describe("getStarFills", () => {
   it.each([
@@ -20,5 +20,18 @@ describe("formatRating", () => {
     [1, "0.5 out of 5"],
   ])("rating %d reads %s", (rating, expected) => {
     expect(formatRating(rating)).toBe(expected);
+  });
+});
+
+describe("formatAverageStars", () => {
+  it.each([
+    [8, "4.0"],
+    [7.75, "3.9"],
+    [7.7, "3.9"],
+    [7.69, "3.8"],
+    [1, "0.5"],
+    [10, "5.0"],
+  ])("an average of %d reads %s stars", (average, expected) => {
+    expect(formatAverageStars(average)).toBe(expected);
   });
 });

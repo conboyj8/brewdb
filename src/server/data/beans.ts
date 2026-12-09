@@ -21,6 +21,14 @@ export type BeanDTO = {
   updatedAt: string;
 };
 
+export type BeanStats = {
+  brewCount: number;
+  /** On the stored 1–10 scale; null until the bean has a brew. */
+  averageRating: number | null;
+};
+
+export type BeanWithStatsDTO = BeanDTO & BeanStats;
+
 export type ListBeansOptions = {
   archived?: boolean;
   q?: string;
@@ -52,15 +60,16 @@ function toBeanData(input: BeanInput) {
 
 /**
  * The user's beans on the shelf, newest first, or their archived beans, most
- * recently archived first. `q` matches the name, roaster, origin or varietal.
+ * recently archived first, each with its brew count and average rating. `q`
+ * matches the name, roaster, origin or varietal.
  */
 export async function listBeans(
   userId: string,
   { archived = false, q }: ListBeansOptions = {},
-): Promise<BeanDTO[]> {
+): Promise<BeanWithStatsDTO[]> {
   const search = q?.trim();
 
-  const beans = await db.bean.findMany({
+  const findBeans = db.bean.findMany({
     where: {
       userId,
       archivedAt: archived ? { not: null } : null,
@@ -78,7 +87,26 @@ export async function listBeans(
       : [{ createdAt: "desc" }, { id: "desc" }],
   });
 
-  return beans.map(toBeanDTO);
+  // One aggregate over the user's brews, run alongside the bean query, rather
+  // than a count and an average per bean.
+  const groupBrews = db.brew.groupBy({
+    by: ["beanId"],
+    where: { userId, beanId: { not: null } },
+    _count: { _all: true },
+    _avg: { rating: true },
+  });
+
+  const [beans, brewGroups] = await Promise.all([findBeans, groupBrews]);
+  const statsByBean = new Map(brewGroups.map((group) => [group.beanId, group]));
+
+  return beans.map((bean) => {
+    const stats = statsByBean.get(bean.id);
+    return {
+      ...toBeanDTO(bean),
+      brewCount: stats?._count._all ?? 0,
+      averageRating: stats?._avg.rating ?? null,
+    };
+  });
 }
 
 /** How many beans the user has on the shelf and archived, ignoring any search. */

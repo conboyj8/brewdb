@@ -42,6 +42,11 @@ export function formatDaysOffRoast(days: number): string {
   return `${days} ${days === 1 ? "day" : "days"} off roast`;
 }
 
+export function formatBrewCount(count: number): string {
+  if (count === 0) return "No brews yet";
+  return `${count} ${count === 1 ? "brew" : "brews"}`;
+}
+
 export type RestStage = "resting" | "peak" | "fading";
 
 const PEAK_FROM_DAY = 7;
