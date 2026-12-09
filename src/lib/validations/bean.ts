@@ -2,27 +2,15 @@ import { z } from "zod";
 
 import { Process, RoastLevel } from "@/generated/prisma/enums";
 
+import { optionalText, tooLong } from "./text";
+
 const NAME_MAX = 80;
 const TASTING_NOTES_MAX = 200;
 
 const UTC_PLUS_14_MS = 14 * 60 * 60 * 1000;
 
-function tooLong(max: number) {
-  return `Use ${max} characters or fewer`;
-}
-
 function requiredText(max: number, emptyMessage: string) {
   return z.string().trim().min(1, emptyMessage).max(max, tooLong(max));
-}
-
-// Blank inputs arrive as "", which is stored as null so "not set" has one value.
-function optionalText(max: number) {
-  return z
-    .string()
-    .trim()
-    .max(max, tooLong(max))
-    .nullish()
-    .transform((value) => value || null);
 }
 
 function optionalEnum<T extends Record<string, string>>(

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { formatDuration } from "./format";
+import { numberInRange } from "./validations/number";
 
 export const BREW_METHOD_IDS = [
   "V60",
@@ -232,6 +233,10 @@ export function getMethod(id: BrewMethod): MethodConfig {
   return methods[id];
 }
 
+export function isBrewMethod(value: unknown): value is BrewMethod {
+  return typeof value === "string" && Object.hasOwn(methods, value);
+}
+
 type ParamValue<F extends ParamField> = F extends { kind: "boolean" }
   ? boolean
   : F extends { kind: "select"; options: readonly { value: infer V }[] }
@@ -250,20 +255,8 @@ function fieldSchema(field: ParamField): z.ZodType {
   const { label } = field;
 
   switch (field.kind) {
-    case "number": {
-      const unit = field.unit ? ` ${field.unit}` : "";
-      const range = `${label} must be between ${field.min} and ${field.max}${unit}`;
-      return z
-        .number({ error: range })
-        .min(field.min, range)
-        .max(field.max, range)
-        .multipleOf(
-          field.step,
-          field.step === 1
-            ? `${label} must be a whole number`
-            : `${label} must be in steps of ${field.step}${unit}`,
-        );
-    }
+    case "number":
+      return numberInRange(field);
     case "duration": {
       const range = `${label} must be between 0:00 and ${formatDuration(field.max)}`;
       return z

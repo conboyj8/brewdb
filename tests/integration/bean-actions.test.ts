@@ -65,7 +65,7 @@ describe("createBean", () => {
       }),
     });
     expect(await beanData.listBeans(jason.id)).toEqual([
-      result.ok && result.data,
+      { ...(result.ok && result.data), brewCount: 0, averageRating: null },
     ]);
     expect(revalidatePath).toHaveBeenCalledWith("/beans");
   });

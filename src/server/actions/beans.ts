@@ -6,18 +6,12 @@ import { revalidatePath } from "next/cache";
 
 import { type ActionResult, invalidInput } from "@/lib/action-result";
 import { type BeanFormValues, beanInputSchema } from "@/lib/validations/bean";
+import { isId } from "@/server/action-input";
 import * as beanData from "@/server/data/beans";
 import type { BeanDTO } from "@/server/data/beans";
 import { requireUser } from "@/server/session";
 
 const beanNotFound = { ok: false, error: "Bean not found" } as const;
-
-// Action arguments are deserialised from the request, so the declared type
-// isn't a guarantee. An object here would reach Prisma as a filter, e.g.
-// { not: "" } matching every bean the user has.
-function isId(id: unknown): id is string {
-  return typeof id === "string";
-}
 
 function revalidateBean(id: string) {
   revalidatePath("/beans");

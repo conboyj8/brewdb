@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { createBrew } from "@/server/data/brews";
 import { db } from "@/server/db";
 import {
   countBeans,
@@ -10,7 +11,7 @@ import {
   updateBean,
 } from "@/server/data/beans";
 
-import { beanInput, createUser } from "./factories";
+import { beanInput, brewInput, createUser } from "./factories";
 
 let jason: { id: string };
 let other: { id: string };
@@ -155,6 +156,56 @@ describe("listBeans", () => {
 
     expect(await listBeans(jason.id, { q: "kiamugumo" })).toEqual([]);
     expect(await listBeans(jason.id, { archived: true })).toEqual([]);
+  });
+});
+
+describe("listBeans brew stats", () => {
+  async function addBrews(userId: string, beanId: string, ratings: number[]) {
+    for (const rating of ratings) {
+      await createBrew(userId, brewInput({ beanId, rating }));
+    }
+  }
+
+  it("counts each bean's brews and averages their ratings", async () => {
+    const brewed = await addBean(jason.id, { name: "Brewed" });
+    const unbrewed = await addBean(jason.id, { name: "Unbrewed" });
+    await addBrews(jason.id, brewed.id, [6, 7, 9]);
+    await createBrew(jason.id, brewInput());
+
+    const beans = await listBeans(jason.id);
+
+    expect(beans.find((bean) => bean.id === brewed.id)).toMatchObject({
+      brewCount: 3,
+      averageRating: 22 / 3,
+    });
+    expect(beans.find((bean) => bean.id === unbrewed.id)).toMatchObject({
+      brewCount: 0,
+      averageRating: null,
+    });
+  });
+
+  it("includes stats for archived beans", async () => {
+    const bean = await addBean(jason.id);
+    await addBrews(jason.id, bean.id, [8]);
+    await setBeanArchived(jason.id, bean.id, true);
+
+    expect(await listBeans(jason.id, { archived: true })).toMatchObject([
+      { id: bean.id, brewCount: 1, averageRating: 8 },
+    ]);
+  });
+
+  it("only counts the user's own brews", async () => {
+    const bean = await addBean(jason.id);
+    await addBrews(jason.id, bean.id, [4]);
+    // The data layer won't link another user's brew to this bean; write one
+    // directly to check the stats are scoped anyway.
+    await db.brew.create({
+      data: { ...brewInput({ rating: 10 }), userId: other.id, beanId: bean.id },
+    });
+
+    expect(await listBeans(jason.id)).toMatchObject([
+      { brewCount: 1, averageRating: 4 },
+    ]);
   });
 });
 

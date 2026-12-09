@@ -5,6 +5,7 @@ import {
   ROAST_LEVELS,
   beanShelfHref,
   daysOffRoast,
+  formatBrewCount,
   formatDaysOffRoast,
   processLabels,
   restBarPosition,
@@ -56,6 +57,16 @@ describe("daysOffRoast", () => {
 
   it("is never negative", () => {
     expect(daysOffRoast("2026-12-04", "2026-12-03")).toBe(0);
+  });
+});
+
+describe("formatBrewCount", () => {
+  it.each([
+    [0, "No brews yet"],
+    [1, "1 brew"],
+    [14, "14 brews"],
+  ])("%i reads %s", (count, expected) => {
+    expect(formatBrewCount(count)).toBe(expected);
   });
 });
 
