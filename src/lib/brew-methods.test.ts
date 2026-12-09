@@ -7,6 +7,7 @@ import {
   BREW_METHODS,
   brewParamsSchema,
   getMethod,
+  isBrewMethod,
   type BrewMethod,
   type BrewParams,
   type ParamField,
@@ -60,6 +61,19 @@ describe("BREW_METHODS", () => {
   it("has no fields for Other, which relies on notes", () => {
     expect(getMethod("OTHER").fields).toEqual([]);
   });
+});
+
+describe("isBrewMethod", () => {
+  it.each(BREW_METHOD_IDS)("accepts %s", (id) => {
+    expect(isBrewMethod(id)).toBe(true);
+  });
+
+  it.each(["v60", "POUR_OVER", "toString", "", null, undefined, 1])(
+    "rejects %o",
+    (value) => {
+      expect(isBrewMethod(value)).toBe(false);
+    },
+  );
 });
 
 describe("getMethod", () => {
