@@ -1,5 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
+import { BrewMethod as StoredBrewMethod } from "@/generated/prisma/enums";
+
 import {
   BREW_METHOD_IDS,
   BREW_METHODS,
@@ -24,6 +26,11 @@ describe("BREW_METHODS", () => {
       "COLD_BREW",
       "OTHER",
     ]);
+  });
+
+  it("matches the BrewMethod enum in the database schema", () => {
+    expectTypeOf<BrewMethod>().toEqualTypeOf<StoredBrewMethod>();
+    expect(BREW_METHOD_IDS).toEqual(Object.values(StoredBrewMethod));
   });
 
   it("measures only espresso by yield", () => {

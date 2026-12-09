@@ -18,6 +18,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   beans         Bean[]
+  brews         Brew[]
 
   @@unique([email])
   @@map("user")
@@ -104,7 +105,62 @@ model Bean {
   archivedAt   DateTime?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
+  brews        Brew[]
 
   @@index([userId, archivedAt])
   @@map("bean")
+}
+
+enum BrewMethod {
+  V60
+  KALITA_WAVE
+  CHEMEX
+  AEROPRESS
+  FRENCH_PRESS
+  CLEVER
+  ESPRESSO
+  MOKA_POT
+  COLD_BREW
+  OTHER
+}
+
+// Range rules (rating 1-10, taste 1-5, positive grams) are CHECK constraints
+// in the migration SQL as well as in validation; Prisma can't declare them.
+// Ratio isn't stored: it's output / dose, so there's only one source of truth.
+model Brew {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  beanId       String?
+  bean         Bean?      @relation(fields: [beanId], references: [id], onDelete: SetNull)
+  method       BrewMethod
+  brewedAt     DateTime   @default(now())
+  doseG        Decimal    @db.Decimal(5, 1)
+  // Exactly one of waterG and yieldG is set, depending on the method's ratio basis.
+  waterG       Decimal?   @db.Decimal(6, 1)
+  yieldG       Decimal?   @db.Decimal(5, 1)
+  waterTempC   Decimal?   @db.Decimal(4, 1)
+  grinder      String?    @db.VarChar(60)
+  // Free text, since grinders count differently: "24 clicks", "2.5".
+  grindSetting String?    @db.VarChar(30)
+  totalTimeS   Int?
+  // Method-specific fields, checked against the method's schema on write.
+  params       Json       @default("{}")
+  // Shown as 0.5-5 stars.
+  rating       Int
+  // -2 sour, 0 balanced, +2 bitter.
+  extraction   Int?
+  acidity      Int?
+  sweetness    Int?
+  body         Int?
+  bitterness   Int?
+  notes        String?    @db.VarChar(2000)
+  nextTime     String?    @db.VarChar(500)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([userId, brewedAt(sort: Desc)])
+  @@index([userId, method, brewedAt(sort: Desc)])
+  @@index([beanId, brewedAt(sort: Desc)])
+  @@map("brew")
 }
