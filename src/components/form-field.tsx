@@ -27,7 +27,11 @@ type FormFieldProps = {
   hint?: ReactNode;
   error?: { message?: string };
   className?: string;
-  children: (control: FieldControlProps) => ReactNode;
+  /**
+   * Renders the control. `labelId` is for controls whose own content would
+   * otherwise replace the label as their name, such as a button.
+   */
+  children: (control: FieldControlProps, labelId: string) => ReactNode;
 };
 
 /**
@@ -44,21 +48,25 @@ export function FormField({
   className,
   children,
 }: FormFieldProps) {
+  const labelId = `${id}-label`;
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
 
   return (
     <Field data-invalid={!!error} className={className}>
-      <FieldLabel htmlFor={id}>
+      <FieldLabel id={labelId} htmlFor={id}>
         {label}
         {unit && <span className="sr-only">({unit})</span>}
         {optional && <Optional />}
       </FieldLabel>
-      {children({
-        id,
-        "aria-invalid": !!error,
-        "aria-describedby": error ? errorId : hint ? hintId : undefined,
-      })}
+      {children(
+        {
+          id,
+          "aria-invalid": !!error,
+          "aria-describedby": error ? errorId : hint ? hintId : undefined,
+        },
+        labelId,
+      )}
       {error ? (
         <FieldError id={errorId} errors={[error]} />
       ) : (
