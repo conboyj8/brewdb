@@ -18,6 +18,7 @@ import {
 } from "@/lib/validations/brew";
 
 import { FormSection } from "./form-section";
+import { MethodPicker } from "./method-picker";
 
 const DEFAULT_METHOD: BrewMethod = "V60";
 
@@ -85,6 +86,20 @@ export function BrewForm() {
         }
       />
       <div className="flex max-w-3xl flex-col gap-4">
+        <FormSection title="Method" titleId={`${id}-method`}>
+          <Controller
+            control={control}
+            name="method"
+            render={({ field }) => (
+              <MethodPicker
+                name={field.name}
+                labelledBy={`${id}-method`}
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
+        </FormSection>
         <FormSection title="Coffee">
           <div className="grid gap-4 sm:grid-cols-[1.6fr_1fr]">
             <Controller
