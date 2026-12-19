@@ -9,6 +9,7 @@ import { BeanFormDialog } from "@/components/bean/bean-form-dialog";
 import { FormField } from "@/components/form-field";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { type BrewMethod, getMethod } from "@/lib/brew-methods";
 import { toDateTimeLocal } from "@/lib/format";
@@ -24,6 +25,7 @@ import { type BeanOption, BeanPicker } from "./bean-picker";
 import { FormSection } from "./form-section";
 import { MethodPicker } from "./method-picker";
 import { NumberInput, durationFormat } from "./number-input";
+import { RatingInput } from "./rating-input";
 import { RatioFields, outputField } from "./ratio-fields";
 import { ReadoutBar } from "./readout-bar";
 
@@ -401,6 +403,28 @@ export function BrewForm({ beans, grinders, today }: BrewFormProps) {
                 )}
               />
             </div>
+          </FormSection>
+          <FormSection title="How was it">
+            <Controller
+              control={control}
+              name="rating"
+              render={({ field, fieldState: { error } }) => (
+                <Field data-invalid={!!error}>
+                  <FieldTitle id={`${id}-rating`}>Rating</FieldTitle>
+                  <RatingInput
+                    ref={field.ref}
+                    name={field.name}
+                    labelledBy={`${id}-rating`}
+                    describedBy={error ? `${id}-rating-error` : undefined}
+                    invalid={!!error}
+                    value={field.value ?? null}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                  <FieldError id={`${id}-rating-error`} errors={[error]} />
+                </Field>
+              )}
+            />
           </FormSection>
         </div>
       </form>
