@@ -25,6 +25,7 @@ import { FormSection } from "./form-section";
 import { MethodPicker } from "./method-picker";
 import { NumberInput, durationFormat } from "./number-input";
 import { RatioFields, outputField } from "./ratio-fields";
+import { ReadoutBar } from "./readout-bar";
 
 const DEFAULT_METHOD: BrewMethod = "V60";
 
@@ -94,7 +95,19 @@ export function BrewForm({ beans, grinders, today }: BrewFormProps) {
     >,
     defaultValues: initialValues(DEFAULT_METHOD),
   });
-  const method = useWatch({ control, name: "method" });
+  const [method, doseG, waterG, yieldG, waterTempC, totalTimeS, beanId] =
+    useWatch({
+      control,
+      name: [
+        "method",
+        "doseG",
+        "waterG",
+        "yieldG",
+        "waterTempC",
+        "totalTimeS",
+        "beanId",
+      ],
+    });
   const basis = getMethod(method).ratioBasis;
   // After a failed save, fields filled in for the user are checked again too,
   // like the ones they type in.
@@ -182,6 +195,16 @@ export function BrewForm({ beans, grinders, today }: BrewFormProps) {
           }
         />
         <div className="flex max-w-3xl flex-col gap-4">
+          <ReadoutBar
+            method={method}
+            doseG={doseG ?? null}
+            ratio={ratio}
+            outputG={(basis === "water" ? waterG : yieldG) ?? null}
+            waterTempC={waterTempC ?? null}
+            totalTimeS={totalTimeS ?? null}
+            bean={beanOptions.find((bean) => bean.id === beanId)}
+            today={today}
+          />
           <FormSection title="Method" titleId={`${id}-method`}>
             <Controller
               control={control}

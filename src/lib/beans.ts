@@ -42,6 +42,19 @@ export function formatDaysOffRoast(days: number): string {
   return `${days} ${days === 1 ? "day" : "days"} off roast`;
 }
 
+/**
+ * The line under a bean's name where it's picked: "Ridgeline Roasters, 9
+ * days off roast", or just the roaster when there's no roast date.
+ */
+export function formatRoasterLine(
+  { roaster, roastDate }: { roaster: string; roastDate: string | null },
+  today: string,
+): string {
+  if (!roastDate) return roaster;
+  const days = formatDaysOffRoast(daysOffRoast(roastDate, today));
+  return `${roaster}, ${days.toLowerCase()}`;
+}
+
 export function formatBrewCount(count: number): string {
   if (count === 0) return "No brews yet";
   return `${count} ${count === 1 ? "brew" : "brews"}`;

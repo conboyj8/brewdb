@@ -7,6 +7,7 @@ import {
   daysOffRoast,
   formatBrewCount,
   formatDaysOffRoast,
+  formatRoasterLine,
   processLabels,
   restBarPosition,
   restStage,
@@ -77,6 +78,21 @@ describe("formatDaysOffRoast", () => {
     [9, "9 days off roast"],
   ])("%d → %s", (days, expected) => {
     expect(formatDaysOffRoast(days)).toBe(expected);
+  });
+});
+
+describe("formatRoasterLine", () => {
+  it.each([
+    ["2026-12-10", "Ridgeline Roasters, 9 days off roast"],
+    ["2026-12-19", "Ridgeline Roasters, roasted today"],
+    [null, "Ridgeline Roasters"],
+  ])("roasted %s → %s", (roastDate, expected) => {
+    expect(
+      formatRoasterLine(
+        { roaster: "Ridgeline Roasters", roastDate },
+        "2026-12-19",
+      ),
+    ).toBe(expected);
   });
 });
 

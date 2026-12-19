@@ -18,7 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { daysOffRoast, formatDaysOffRoast } from "@/lib/beans";
+import { formatRoasterLine } from "@/lib/beans";
 import type { BeanDTO } from "@/server/data/beans";
 
 /** What the picker needs to show a bean. */
@@ -38,9 +38,7 @@ function BeanSummary({ bean, today }: { bean: BeanOption; today: string }) {
       <span className="block truncate font-semibold">{bean.name}</span>
       <span className="sr-only">, </span>
       <span className="block truncate text-sm font-normal text-muted-foreground">
-        {bean.roaster}
-        {bean.roastDate &&
-          `, ${formatDaysOffRoast(daysOffRoast(bean.roastDate, today)).toLowerCase()}`}
+        {formatRoasterLine(bean, today)}
       </span>
     </span>
   );

@@ -10,6 +10,8 @@ type RecipeReadoutProps = {
   basis: RatioBasis;
   doseG: number | null;
   outputG: number | null;
+  /** Shown as given; otherwise worked out from the dose and output. */
+  ratio?: number | null;
   /** null shows an en dash; leaving both tempC and timeS out hides the group. */
   tempC?: number | null;
   timeS?: number | null;
@@ -61,13 +63,15 @@ export function RecipeReadout({
   basis,
   doseG,
   outputG,
+  ratio: givenRatio,
   tempC,
   timeS,
   size = "md",
   countUp = false,
   className,
 }: RecipeReadoutProps) {
-  const ratio = computeRatio(doseG, outputG);
+  const ratio =
+    givenRatio === undefined ? computeRatio(doseG, outputG) : givenRatio;
 
   const dose = formatDecimal(doseG, 1);
   const ratioText = formatDecimal(ratio, 1);
