@@ -56,9 +56,9 @@ export function ReadoutBar({
         tempC={waterTempC}
         timeS={totalTimeS}
         size="lg"
-        // On a phone it may still not fit, so it scrolls; elsewhere the bean
-        // name gives way first.
-        className="min-w-0 overflow-x-auto max-sm:readout-md sm:shrink-0"
+        // The bean name gives way first. Clipped rather than scrolled: a
+        // scrolling box would become a tab stop.
+        className="min-w-0 overflow-x-clip max-sm:readout-md sm:shrink-0"
       />
       {bean && (
         <>

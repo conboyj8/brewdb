@@ -1,9 +1,18 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { CheckIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
-import { Controller, type Resolver, useForm, useWatch } from "react-hook-form";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import {
+  Controller,
+  type FieldPath,
+  type Resolver,
+  useForm,
+  useWatch,
+} from "react-hook-form";
+import { toast } from "sonner";
 
 import { BeanFormDialog } from "@/components/bean/bean-form-dialog";
 import { FormField } from "@/components/form-field";
@@ -11,6 +20,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import type { ActionFailure, ActionResult } from "@/lib/action-result";
 import { type BrewMethod, getMethod } from "@/lib/brew-methods";
 import { toDateTimeLocal } from "@/lib/format";
 import { type DefaultedField, switchMethod } from "@/lib/method-defaults";
@@ -20,6 +30,8 @@ import {
   type BrewInput,
   brewInputSchema,
 } from "@/lib/validations/brew";
+import { createBrew } from "@/server/actions/brews";
+import type { BrewDTO } from "@/server/data/brews";
 
 import { type BeanOption, BeanPicker } from "./bean-picker";
 import { FormSection } from "./form-section";
@@ -67,6 +79,9 @@ type BrewFormProps = {
 
 export function BrewForm({ beans, grinders, today }: BrewFormProps) {
   const id = useId();
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [formError, setFormError] = useState<string | null>(null);
   const [addingBean, setAddingBean] = useState(false);
   const [addedBeans, setAddedBeans] = useState<BeanOption[]>([]);
   const addBeanButton = useRef<HTMLButtonElement>(null);
@@ -83,8 +98,10 @@ export function BrewForm({ beans, grinders, today }: BrewFormProps) {
   const {
     control,
     register,
+    handleSubmit,
     getValues,
     setValue,
+    setError,
     formState: { errors, isSubmitted },
   } = useForm<BrewFormValues, unknown, BrewInput>({
     // The form holds a blank dose or rating as null, which the schema's input
@@ -174,6 +191,47 @@ export function BrewForm({ beans, grinders, today }: BrewFormProps) {
     setValue("totalTimeS", fields.totalTimeS, setOptions);
   }
 
+  function showErrors(result: ActionFailure) {
+    const fields = Object.entries(result.fieldErrors ?? {});
+    if (fields.length === 0) {
+      setFormError(result.error);
+      return;
+    }
+    fields.forEach(([name, [message]], index) => {
+      setError(
+        name as FieldPath<BrewFormValues>,
+        { message },
+        { shouldFocus: index === 0 },
+      );
+    });
+  }
+
+  function save() {
+    setFormError(null);
+    // The form's own values rather than the resolver's output: the action
+    // parses them with the same schema, and expects the time as a string.
+    const values = getValues();
+    // A transition, so the button stays pending until the dashboard shows.
+    startTransition(async () => {
+      let result: ActionResult<BrewDTO>;
+      try {
+        result = await createBrew(values);
+      } catch {
+        setFormError(
+          "The brew wasn't saved. Check your connection and try again.",
+        );
+        return;
+      }
+
+      if (!result.ok) {
+        showErrors(result);
+        return;
+      }
+      toast.success("Brew saved");
+      router.push("/dashboard");
+    });
+  }
+
   function openAddBean() {
     focusAfterAddingBean.current = addBeanButton.current;
     setAddingBean(true);
@@ -187,16 +245,33 @@ export function BrewForm({ beans, grinders, today }: BrewFormProps) {
 
   return (
     <>
-      <form noValidate>
+      <form
+        onSubmit={(event) =>
+          isPending ? event.preventDefault() : handleSubmit(save)(event)
+        }
+        noValidate
+      >
         <PageHeader
           title="Log a brew"
           actions={
-            <Button variant="ghost" asChild>
-              <Link href="/dashboard">Cancel</Link>
-            </Button>
+            <>
+              <Button variant="ghost" asChild>
+                <Link href="/dashboard">Cancel</Link>
+              </Button>
+              {/* aria-disabled rather than disabled: a disabled button drops keyboard focus. */}
+              <Button type="submit" aria-disabled={isPending}>
+                <CheckIcon aria-hidden="true" />
+                {isPending ? "Saving…" : "Save brew"}
+              </Button>
+            </>
           }
         />
         <div className="flex max-w-3xl flex-col gap-4">
+          {formError && (
+            <p role="alert" className="text-sm text-destructive">
+              {formError}
+            </p>
+          )}
           <ReadoutBar
             method={method}
             doseG={doseG ?? null}

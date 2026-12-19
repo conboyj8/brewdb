@@ -56,7 +56,7 @@ export function FormField({
     <Field data-invalid={!!error} className={className}>
       <FieldLabel id={labelId} htmlFor={id}>
         {label}
-        {unit && <span className="sr-only">({unit})</span>}
+        {unit && <span className="sr-only"> ({unit})</span>}
         {optional && <Optional />}
       </FieldLabel>
       {children(
