@@ -10,6 +10,7 @@ import {
   parseDuration,
   roundTo,
   toCelsius,
+  toDateTimeLocal,
 } from "./format";
 
 describe("roundTo", () => {
@@ -162,5 +163,25 @@ describe("formatCalendarDate", () => {
     ["2026-12-03T23:30:00.000Z", "3 Dec 2026"],
   ])("%s → %s", (value, expected) => {
     expect(formatCalendarDate(value)).toBe(expected);
+  });
+});
+
+describe("toDateTimeLocal", () => {
+  // Built from local parts, so these hold in any time zone.
+  it("gives the local date and time to the minute", () => {
+    expect(toDateTimeLocal(new Date(2026, 10, 6, 8, 12, 45))).toBe(
+      "2026-11-06T08:12",
+    );
+  });
+
+  it("pads single digits", () => {
+    expect(toDateTimeLocal(new Date(2026, 0, 2, 3, 4))).toBe(
+      "2026-01-02T03:04",
+    );
+  });
+
+  it("reads back as the same minute", () => {
+    const date = new Date(2026, 11, 31, 23, 59);
+    expect(new Date(toDateTimeLocal(date))).toEqual(date);
   });
 });

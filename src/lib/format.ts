@@ -79,3 +79,17 @@ const calendarDate = new Intl.DateTimeFormat("en-GB", {
 export function formatCalendarDate(value: string): string {
   return calendarDate.format(new Date(value));
 }
+
+function pad2(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+/**
+ * A moment as a datetime-local input value ("2026-11-06T08:12"), in the
+ * browser's time zone and to the minute. `new Date(value)` reads it back the
+ * same way.
+ */
+export function toDateTimeLocal(date: Date): string {
+  const day = `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+  return `${day}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}

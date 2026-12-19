@@ -141,7 +141,7 @@ describe("water and yield", () => {
   });
 
   it("reports a missing dose and missing water together", () => {
-    expect(errorFor({ doseG: undefined, waterG: null })).toEqual([
+    expect(errorFor({ doseG: null, waterG: null })).toEqual([
       { field: "doseG", message: "Enter the dose" },
       { field: "waterG", message: "Enter the water" },
     ]);
@@ -260,8 +260,8 @@ describe("number ranges", () => {
 });
 
 describe("rating", () => {
-  it("is required", () => {
-    expect(errorFor({ rating: undefined })).toEqual([
+  it.each([undefined, null])("is required, so %s is missing", (rating) => {
+    expect(errorFor({ rating })).toEqual([
       { field: "rating", message: "Choose a rating" },
     ]);
   });
@@ -291,8 +291,8 @@ describe("text lengths", () => {
 });
 
 describe("brewedAt", () => {
-  it("is required", () => {
-    expect(errorFor({ brewedAt: undefined })).toEqual([
+  it.each([undefined, ""])("is required, so %j is missing", (brewedAt) => {
+    expect(errorFor({ brewedAt })).toEqual([
       { field: "brewedAt", message: "Enter when you brewed this" },
     ]);
   });
