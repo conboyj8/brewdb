@@ -28,8 +28,9 @@ const beanId = z
 const brewedAt = z.iso
   .datetime({
     offset: true,
+    // A cleared datetime input sends "", which is missing too.
     error: (issue) =>
-      issue.input == null
+      issue.input == null || issue.input === ""
         ? "Enter when you brewed this"
         : "Enter a valid date and time",
   })
@@ -149,6 +150,18 @@ export const brewInputSchema = brewFields
       : { ...brew, waterG: null },
   );
 
-/** What the brew form holds and sends: blanks as null or "", time as ISO. */
-export type BrewFormValues = z.input<typeof brewInputSchema>;
+// Distributes over the method union, so params stay narrowed by method.
+type Blankable<T, K extends keyof T> = T extends unknown
+  ? Omit<T, K> & { [P in K]: T[P] | null }
+  : never;
+
+/**
+ * What the brew form holds and sends: blanks as null or "", time as ISO. The
+ * dose and rating are required, but the form starts with them blank, so they
+ * can be null here; the schema reports them as missing.
+ */
+export type BrewFormValues = Blankable<
+  z.input<typeof brewInputSchema>,
+  "doseG" | "rating"
+>;
 export type BrewInput = z.output<typeof brewInputSchema>;

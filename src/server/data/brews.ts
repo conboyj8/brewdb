@@ -186,6 +186,17 @@ export async function getLatestBrewFor(
   return brew ? toBrewDTO(brew) : null;
 }
 
+/** The grinders the user has logged brews with, most recently used first. */
+export async function listGrinders(userId: string): Promise<string[]> {
+  const groups = await db.brew.groupBy({
+    by: ["grinder"],
+    where: { userId, grinder: { not: null } },
+    _max: { brewedAt: true },
+    orderBy: { _max: { brewedAt: "desc" } },
+  });
+  return groups.flatMap(({ grinder }) => (grinder ? [grinder] : []));
+}
+
 /**
  * Whether the user can put this bean on a brew: it must be theirs and on the
  * shelf. When editing, the brew may keep a bean that has since been archived.

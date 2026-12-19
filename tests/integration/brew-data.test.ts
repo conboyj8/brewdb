@@ -9,6 +9,7 @@ import {
   getBrew,
   getLatestBrewFor,
   listBrews,
+  listGrinders,
   updateBrew,
 } from "@/server/data/brews";
 import { db } from "@/server/db";
@@ -494,5 +495,36 @@ describe("getLatestBrewFor", () => {
 
     expect(await getLatestBrewFor(jason.id, bean.id, "CHEMEX")).toBeNull();
     expect(await getLatestBrewFor(other.id, bean.id, "V60")).toBeNull();
+  });
+});
+
+describe("listGrinders", () => {
+  it("lists each grinder once, most recently used first", async () => {
+    await addBrew(jason.id, {
+      grinder: "Comandante C40",
+      brewedAt: day("2026-11-01"),
+    });
+    await addBrew(jason.id, {
+      grinder: "Niche Zero",
+      brewedAt: day("2026-11-02"),
+    });
+    await addBrew(jason.id, {
+      grinder: "Comandante C40",
+      brewedAt: day("2026-11-03"),
+    });
+    await addBrew(jason.id, { grinder: "Ode", brewedAt: day("2026-10-01") });
+
+    expect(await listGrinders(jason.id)).toEqual([
+      "Comandante C40",
+      "Niche Zero",
+      "Ode",
+    ]);
+  });
+
+  it("leaves out brews with no grinder and other users' grinders", async () => {
+    await addBrew(jason.id, { grinder: null });
+    await addBrew(other.id, { grinder: "Niche Zero" });
+
+    expect(await listGrinders(jason.id)).toEqual([]);
   });
 });

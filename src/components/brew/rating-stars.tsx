@@ -7,7 +7,8 @@ const sizeClasses = {
   lg: "size-6.5",
 };
 
-function Star({ className }: { className?: string }) {
+/** One star filling its positioned parent. */
+export function Star({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"

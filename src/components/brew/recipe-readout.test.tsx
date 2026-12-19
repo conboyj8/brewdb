@@ -72,6 +72,29 @@ describe("RecipeReadout", () => {
     );
   });
 
+  it("shows a ratio it's given, even before there's a dose", () => {
+    const { visible, spoken } = render({
+      basis: "water",
+      doseG: null,
+      outputG: null,
+      ratio: 16,
+    });
+    expect(visible).toBe("–×16.0=–");
+    expect(spoken).toBe("Dose not set, ratio 1:16.0, water not set");
+  });
+
+  it("renders a number that couldn't be read as an en dash", () => {
+    const { visible } = render({
+      basis: "water",
+      doseG: Number.NaN,
+      outputG: 250,
+      ratio: Number.NaN,
+      tempC: Number.NaN,
+      timeS: Number.NaN,
+    });
+    expect(visible).toBe("–×–=250g––");
+  });
+
   it("treats a zero dose as missing rather than dividing by it", () => {
     const { visible } = render({ basis: "water", doseG: 0, outputG: 250 });
     expect(visible).toBe("0.0g×–=250g");

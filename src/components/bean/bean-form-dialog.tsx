@@ -26,6 +26,8 @@ type BeanFormDialogProps = {
    * Without one, focus would fall back to the page body.
    */
   returnFocusTo?: RefObject<HTMLElement | null>;
+  /** Called with the saved bean, before the dialog closes. */
+  onSaved?: (bean: BeanDTO) => void;
 };
 
 export function BeanFormDialog({
@@ -34,12 +36,14 @@ export function BeanFormDialog({
   open,
   onOpenChange,
   returnFocusTo,
+  onSaved,
 }: BeanFormDialogProps) {
   const [ownOpen, setOwnOpen] = useState(false);
   const isOpen = open ?? ownOpen;
   const setOpen = onOpenChange ?? setOwnOpen;
 
-  function handleSaved() {
+  function handleSaved(saved: BeanDTO) {
+    onSaved?.(saved);
     setOpen(false);
     toast.success(bean ? "Bean saved" : "Bean added");
   }

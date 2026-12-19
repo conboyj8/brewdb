@@ -7,9 +7,11 @@ import {
   formatDuration,
   formatTemperature,
   fromCelsius,
+  parseDecimal,
   parseDuration,
   roundTo,
   toCelsius,
+  toDateTimeLocal,
 } from "./format";
 
 describe("roundTo", () => {
@@ -109,6 +111,27 @@ describe("parseDuration", () => {
   );
 });
 
+describe("parseDecimal", () => {
+  it.each([
+    ["15", 15],
+    ["15.", 15],
+    ["15.25", 15.25],
+    ["0.5", 0.5],
+    [".5", 0.5],
+    [" 250 ", 250],
+    ["0", 0],
+  ])("reads %j as %d", (text, expected) => {
+    expect(parseDecimal(text)).toBe(expected);
+  });
+
+  it.each(["", " ", ".", "-5", "1e3", "15,5", "1:16", "0x10", "abc"])(
+    "rejects %j",
+    (text) => {
+      expect(parseDecimal(text)).toBeNull();
+    },
+  );
+});
+
 describe("toCelsius", () => {
   it.each([
     [94, "C", 94],
@@ -162,5 +185,25 @@ describe("formatCalendarDate", () => {
     ["2026-12-03T23:30:00.000Z", "3 Dec 2026"],
   ])("%s → %s", (value, expected) => {
     expect(formatCalendarDate(value)).toBe(expected);
+  });
+});
+
+describe("toDateTimeLocal", () => {
+  // Built from local parts, so these hold in any time zone.
+  it("gives the local date and time to the minute", () => {
+    expect(toDateTimeLocal(new Date(2026, 10, 6, 8, 12, 45))).toBe(
+      "2026-11-06T08:12",
+    );
+  });
+
+  it("pads single digits", () => {
+    expect(toDateTimeLocal(new Date(2026, 0, 2, 3, 4))).toBe(
+      "2026-01-02T03:04",
+    );
+  });
+
+  it("reads back as the same minute", () => {
+    const date = new Date(2026, 11, 31, 23, 59);
+    expect(new Date(toDateTimeLocal(date))).toEqual(date);
   });
 });
