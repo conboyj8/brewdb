@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { Controller, type Resolver, useForm } from "react-hook-form";
+import { Controller, type Resolver, useForm, useWatch } from "react-hook-form";
 
 import { BeanFormDialog } from "@/components/bean/bean-form-dialog";
 import { FormField } from "@/components/form-field";
@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type BrewMethod, getMethod } from "@/lib/brew-methods";
 import { toDateTimeLocal } from "@/lib/format";
+import { type DefaultedField, switchMethod } from "@/lib/method-defaults";
+import { type RatioAction, type RatioState, ratioReducer } from "@/lib/ratio";
 import {
   type BrewFormValues,
   type BrewInput,
@@ -21,6 +23,8 @@ import {
 import { type BeanOption, BeanPicker } from "./bean-picker";
 import { FormSection } from "./form-section";
 import { MethodPicker } from "./method-picker";
+import { NumberInput, durationFormat } from "./number-input";
+import { RatioFields, outputField } from "./ratio-fields";
 
 const DEFAULT_METHOD: BrewMethod = "V60";
 
@@ -65,6 +69,12 @@ export function BrewForm({ beans, today }: BrewFormProps) {
   // Where focus goes when the Add bean dialog closes: back to Add bean, or to
   // the picker once it shows the new bean.
   const focusAfterAddingBean = useRef<HTMLElement | null>(null);
+  // The ratio is display state; the form submits the dose and output.
+  const [ratio, setRatio] = useState<number | null>(
+    getMethod(DEFAULT_METHOD).defaults.ratio,
+  );
+  // Read only in event handlers, so a ref: changing it needn't re-render.
+  const touched = useRef(new Set<DefaultedField>());
   const {
     control,
     register,
@@ -82,6 +92,11 @@ export function BrewForm({ beans, today }: BrewFormProps) {
     >,
     defaultValues: initialValues(DEFAULT_METHOD),
   });
+  const method = useWatch({ control, name: "method" });
+  const basis = getMethod(method).ratioBasis;
+  // After a failed save, fields filled in for the user are checked again too,
+  // like the ones they type in.
+  const setOptions = { shouldDirty: true, shouldValidate: isSubmitted };
 
   // The server doesn't know the user's time zone, so "now" is filled in once
   // the form is running in the browser.
@@ -98,6 +113,50 @@ export function BrewForm({ beans, today }: BrewFormProps) {
     ...beans,
   ];
 
+  function currentRecipe(): RatioState {
+    return {
+      basis,
+      doseG: getValues("doseG") ?? null,
+      ratio,
+      outputG: getValues(outputField[basis]) ?? null,
+    };
+  }
+
+  function showRecipe(recipe: RatioState) {
+    setRatio(recipe.ratio);
+    setValue("doseG", recipe.doseG, setOptions);
+    setValue(outputField[recipe.basis], recipe.outputG, setOptions);
+  }
+
+  function dispatchRatio(action: RatioAction) {
+    // Editing the water or yield sets the ratio, so it counts as touching it.
+    if (action.type !== "dose") touched.current.add("ratio");
+    showRecipe(ratioReducer(currentRecipe(), action));
+  }
+
+  function changeMethod(next: BrewMethod) {
+    const recipe = currentRecipe();
+    const fields = switchMethod(
+      {
+        recipe,
+        waterTempC: getValues("waterTempC") ?? null,
+        totalTimeS: getValues("totalTimeS") ?? null,
+        touched: touched.current,
+      },
+      getMethod(next),
+    );
+
+    touched.current = new Set(fields.touched);
+    if (fields.recipe.basis !== recipe.basis) {
+      // The old output isn't part of this brew now. Clear it so something
+      // half-typed there can't fail validation where nobody can see it.
+      setValue(outputField[recipe.basis], null);
+    }
+    showRecipe(fields.recipe);
+    setValue("waterTempC", fields.waterTempC, setOptions);
+    setValue("totalTimeS", fields.totalTimeS, setOptions);
+  }
+
   function openAddBean() {
     focusAfterAddingBean.current = addBeanButton.current;
     setAddingBean(true);
@@ -105,10 +164,7 @@ export function BrewForm({ beans, today }: BrewFormProps) {
 
   function selectAddedBean(bean: BeanOption) {
     setAddedBeans((added) => [bean, ...added]);
-    setValue("beanId", bean.id, {
-      shouldDirty: true,
-      shouldValidate: isSubmitted,
-    });
+    setValue("beanId", bean.id, setOptions);
     focusAfterAddingBean.current = beanPicker.current;
   }
 
@@ -133,7 +189,10 @@ export function BrewForm({ beans, today }: BrewFormProps) {
                   name={field.name}
                   labelledBy={`${id}-method`}
                   value={field.value}
-                  onChange={field.onChange}
+                  onChange={(next) => {
+                    changeMethod(next);
+                    field.onChange(next);
+                  }}
                 />
               )}
             />
@@ -217,7 +276,41 @@ export function BrewForm({ beans, today }: BrewFormProps) {
             </div>
           </FormSection>
           <FormSection title="Recipe">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <RatioFields
+              control={control}
+              idPrefix={id}
+              basis={basis}
+              ratio={ratio}
+              dispatch={dispatchRatio}
+            />
+            <div className="mt-5 grid grid-cols-2 items-start gap-4 lg:grid-cols-[1fr_1.35fr_1fr_1fr]">
+              <Controller
+                control={control}
+                name="waterTempC"
+                render={({ field, fieldState: { error } }) => (
+                  <FormField
+                    id={`${id}-water-temp`}
+                    label="Water temperature"
+                    unit="°C"
+                    error={error}
+                  >
+                    {(controlProps) => (
+                      <NumberInput
+                        {...controlProps}
+                        ref={field.ref}
+                        name={field.name}
+                        unit="°C"
+                        value={field.value ?? null}
+                        onValueChange={(value) => {
+                          touched.current.add("waterTempC");
+                          field.onChange(value);
+                        }}
+                        onBlur={field.onBlur}
+                      />
+                    )}
+                  </FormField>
+                )}
+              />
               <FormField
                 id={`${id}-grinder`}
                 label="Grinder"
@@ -244,6 +337,34 @@ export function BrewForm({ beans, today }: BrewFormProps) {
                   />
                 )}
               </FormField>
+              <Controller
+                control={control}
+                name="totalTimeS"
+                render={({ field, fieldState: { error } }) => (
+                  <FormField
+                    id={`${id}-total-time`}
+                    label="Total time"
+                    unit="m:ss"
+                    error={error}
+                  >
+                    {(controlProps) => (
+                      <NumberInput
+                        {...controlProps}
+                        ref={field.ref}
+                        name={field.name}
+                        format={durationFormat}
+                        unit="m:ss"
+                        value={field.value ?? null}
+                        onValueChange={(value) => {
+                          touched.current.add("totalTimeS");
+                          field.onChange(value);
+                        }}
+                        onBlur={field.onBlur}
+                      />
+                    )}
+                  </FormField>
+                )}
+              />
             </div>
           </FormSection>
         </div>

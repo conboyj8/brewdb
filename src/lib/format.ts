@@ -41,6 +41,12 @@ export function parseDuration(text: string): number | null {
     : Number(plainSeconds);
 }
 
+/** Reads a plain decimal ("15", "15.", "0.5", ".5"); null for anything else. */
+export function parseDecimal(text: string): number | null {
+  const trimmed = text.trim();
+  return /^(?:\d+\.?\d*|\.\d+)$/.test(trimmed) ? Number(trimmed) : null;
+}
+
 export type TempUnit = "C" | "F";
 
 /** A temperature entered in either unit, as stored: °C to 0.1. */

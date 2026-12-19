@@ -7,6 +7,7 @@ import {
   formatDuration,
   formatTemperature,
   fromCelsius,
+  parseDecimal,
   parseDuration,
   roundTo,
   toCelsius,
@@ -106,6 +107,27 @@ describe("parseDuration", () => {
     "reads back what formatDuration writes for %d",
     (seconds) => {
       expect(parseDuration(formatDuration(seconds))).toBe(seconds);
+    },
+  );
+});
+
+describe("parseDecimal", () => {
+  it.each([
+    ["15", 15],
+    ["15.", 15],
+    ["15.25", 15.25],
+    ["0.5", 0.5],
+    [".5", 0.5],
+    [" 250 ", 250],
+    ["0", 0],
+  ])("reads %j as %d", (text, expected) => {
+    expect(parseDecimal(text)).toBe(expected);
+  });
+
+  it.each(["", " ", ".", "-5", "1e3", "15,5", "1:16", "0x10", "abc"])(
+    "rejects %j",
+    (text) => {
+      expect(parseDecimal(text)).toBeNull();
     },
   );
 });
