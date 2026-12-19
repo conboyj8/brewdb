@@ -9,9 +9,9 @@ vi.mock("@/server/actions/beans", () => ({
   updateBean: vi.fn(),
 }));
 
-function renderForm() {
+function renderForm({ grinders = [] }: { grinders?: string[] } = {}) {
   const user = userEvent.setup();
-  render(<BrewForm beans={[]} today="2026-12-19" />);
+  render(<BrewForm beans={[]} grinders={grinders} today="2026-12-19" />);
   return { user };
 }
 
@@ -104,5 +104,27 @@ describe("BrewForm recipe", () => {
     expect(field("Ratio")).toHaveValue("10");
     expect(field("Water temperature")).toHaveValue("");
     expect(field("Total time")).toHaveValue("");
+  });
+});
+
+describe("BrewForm grinder", () => {
+  it("suggests the grinders from earlier brews", () => {
+    renderForm({ grinders: ["Comandante C40", "Niche Zero"] });
+
+    // With suggestions, the input is a combobox rather than a plain textbox.
+    const grinder = screen.getByRole<HTMLInputElement>("combobox", {
+      name: "Grinder",
+    });
+    const list = grinder.list;
+    expect(Array.from(list?.options ?? [], (option) => option.value)).toEqual([
+      "Comandante C40",
+      "Niche Zero",
+    ]);
+  });
+
+  it("has no suggestions before the first brew", () => {
+    renderForm();
+
+    expect(field("Grinder")).not.toHaveAttribute("list");
   });
 });

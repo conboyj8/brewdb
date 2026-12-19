@@ -56,11 +56,13 @@ function initialValues(method: BrewMethod): BrewFormValues {
 type BrewFormProps = {
   /** The beans on the shelf, newest first. */
   beans: readonly BeanOption[];
+  /** Grinders from earlier brews, offered as suggestions. */
+  grinders: readonly string[];
   /** YYYY-MM-DD, for days off roast. */
   today: string;
 };
 
-export function BrewForm({ beans, today }: BrewFormProps) {
+export function BrewForm({ beans, grinders, today }: BrewFormProps) {
   const id = useId();
   const [addingBean, setAddingBean] = useState(false);
   const [addedBeans, setAddedBeans] = useState<BeanOption[]>([]);
@@ -317,11 +319,21 @@ export function BrewForm({ beans, today }: BrewFormProps) {
                 error={errors.grinder}
               >
                 {(controlProps) => (
-                  <Input
-                    {...controlProps}
-                    autoComplete="off"
-                    {...register("grinder")}
-                  />
+                  <>
+                    <Input
+                      {...controlProps}
+                      autoComplete="off"
+                      list={grinders.length > 0 ? `${id}-grinders` : undefined}
+                      {...register("grinder")}
+                    />
+                    {grinders.length > 0 && (
+                      <datalist id={`${id}-grinders`}>
+                        {grinders.map((grinder) => (
+                          <option key={grinder} value={grinder} />
+                        ))}
+                      </datalist>
+                    )}
+                  </>
                 )}
               </FormField>
               <FormField
